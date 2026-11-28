@@ -1,5 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import WeeklySchedulePage from './WeeklySchedulePage.jsx';
 
@@ -20,7 +19,6 @@ describe('WeeklySchedulePage', () => {
   });
 
   it('lists weekly events and allows parent to add an event', async () => {
-    const user = userEvent.setup();
     const initialEvents = [
       {
         id: 1,
@@ -62,12 +60,12 @@ describe('WeeklySchedulePage', () => {
     // Specialist event should not have edit/delete buttons for parent (FR-M3-05)
     expect(screen.queryByRole('button', { name: 'Sil' })).not.toBeInTheDocument();
 
-    await user.type(screen.getByLabelText('Başlık'), 'Yüzme dersi');
-    await user.type(screen.getByLabelText('Tarih'), '2026-11-25');
-    await user.type(screen.getByLabelText('Başlangıç saati'), '17:00');
-    await user.type(screen.getByLabelText('Bitiş saati'), '18:00');
-    await user.selectOptions(screen.getByLabelText('Tür'), 'sport');
-    await user.click(screen.getByRole('button', { name: 'Etkinlik ekle' }));
+    fireEvent.change(screen.getByLabelText('Başlık'), { target: { value: 'Yüzme dersi' } });
+    fireEvent.change(screen.getByLabelText('Tarih'), { target: { value: '2026-11-25' } });
+    fireEvent.change(screen.getByLabelText('Başlangıç saati'), { target: { value: '17:00' } });
+    fireEvent.change(screen.getByLabelText('Bitiş saati'), { target: { value: '18:00' } });
+    fireEvent.change(screen.getByLabelText('Tür'), { target: { value: 'sport' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Etkinlik ekle' }));
 
     expect(await screen.findByText('Yüzme dersi')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Sil' })).toBeInTheDocument();
@@ -105,7 +103,6 @@ describe('WeeklySchedulePage', () => {
   });
 
   it('switches weeks and deletes own event', async () => {
-    const user = userEvent.setup();
     fetch
       .mockResolvedValueOnce(
         jsonResponse([
@@ -135,13 +132,13 @@ describe('WeeklySchedulePage', () => {
     );
 
     expect(await screen.findByText('Kitap okuma')).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: 'Sil' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Sil' }));
 
     await waitFor(() => {
       expect(screen.queryByText('Kitap okuma')).not.toBeInTheDocument();
     });
 
-    await user.click(screen.getByRole('button', { name: 'Sonraki hafta' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Sonraki hafta' }));
     expect(await screen.findByText('Bu hafta için planlanmış etkinlik yok.')).toBeInTheDocument();
   });
 });
