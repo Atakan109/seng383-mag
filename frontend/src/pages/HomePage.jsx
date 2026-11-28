@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import WeeklySchedulePage from './pages/WeeklySchedulePage.jsx';
+import WeeklySchedulePage from './WeeklySchedulePage.jsx';
 
 const ROLE_LABELS = {
   parent: 'Veli',
