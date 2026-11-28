@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import WeeklySchedulePage from './WeeklySchedulePage.jsx';
 
@@ -15,6 +15,7 @@ describe('WeeklySchedulePage', () => {
   });
 
   afterEach(() => {
+    cleanup();
     vi.unstubAllGlobals();
   });
 
@@ -57,7 +58,6 @@ describe('WeeklySchedulePage', () => {
     );
 
     expect(await screen.findByText('Psikolog seansı')).not.toBeNull();
-    // Specialist event should not have edit/delete buttons for parent (FR-M3-05)
     expect(screen.queryByRole('button', { name: 'Sil' })).toBeNull();
 
     fireEvent.change(screen.getByLabelText('Başlık'), { target: { value: 'Yüzme dersi' } });
