@@ -56,9 +56,9 @@ describe('WeeklySchedulePage', () => {
       />
     );
 
-    expect(await screen.findByText('Psikolog seansı')).toBeInTheDocument();
+    expect(await screen.findByText('Psikolog seansı')).not.toBeNull();
     // Specialist event should not have edit/delete buttons for parent (FR-M3-05)
-    expect(screen.queryByRole('button', { name: 'Sil' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Sil' })).toBeNull();
 
     fireEvent.change(screen.getByLabelText('Başlık'), { target: { value: 'Yüzme dersi' } });
     fireEvent.change(screen.getByLabelText('Tarih'), { target: { value: '2026-11-25' } });
@@ -67,8 +67,8 @@ describe('WeeklySchedulePage', () => {
     fireEvent.change(screen.getByLabelText('Tür'), { target: { value: 'sport' } });
     fireEvent.click(screen.getByRole('button', { name: 'Etkinlik ekle' }));
 
-    expect(await screen.findByText('Yüzme dersi')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Sil' })).toBeInTheDocument();
+    expect(await screen.findByText('Yüzme dersi')).not.toBeNull();
+    expect(screen.getByRole('button', { name: 'Sil' })).not.toBeNull();
   });
 
   it('shows read-only schedule for child role without add form', async () => {
@@ -97,9 +97,9 @@ describe('WeeklySchedulePage', () => {
       />
     );
 
-    expect(await screen.findByText('Matematik çalışması')).toBeInTheDocument();
-    expect(screen.queryByRole('form', { name: 'Etkinlik ekle' })).not.toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Düzenle' })).not.toBeInTheDocument();
+    expect(await screen.findByText('Matematik çalışması')).not.toBeNull();
+    expect(screen.queryByRole('form', { name: 'Etkinlik ekle' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Düzenle' })).toBeNull();
   });
 
   it('switches weeks and deletes own event', async () => {
@@ -131,14 +131,14 @@ describe('WeeklySchedulePage', () => {
       />
     );
 
-    expect(await screen.findByText('Kitap okuma')).toBeInTheDocument();
+    expect(await screen.findByText('Kitap okuma')).not.toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Sil' }));
 
     await waitFor(() => {
-      expect(screen.queryByText('Kitap okuma')).not.toBeInTheDocument();
+      expect(screen.queryByText('Kitap okuma')).toBeNull();
     });
 
     fireEvent.click(screen.getByRole('button', { name: 'Sonraki hafta' }));
-    expect(await screen.findByText('Bu hafta için planlanmış etkinlik yok.')).toBeInTheDocument();
+    expect(await screen.findByText('Bu hafta için planlanmış etkinlik yok.')).not.toBeNull();
   });
 });
