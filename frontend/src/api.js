@@ -48,8 +48,9 @@ export function markTaskDone(token, childId, taskId) {
     method: 'PATCH',
     body: { status: 'done' },
   });
+}
 
-  export function getChildEvents(token, childId, week) {
+export function getChildEvents(token, childId, week) {
   const query = week ? `?week=${encodeURIComponent(week)}` : '';
   return apiRequest(`/children/${childId}/events${query}`, { token });
 }
@@ -76,5 +77,4 @@ export function deleteChildEvent(token, childId, eventId) {
     token,
     method: 'DELETE',
   });
-}
 }
