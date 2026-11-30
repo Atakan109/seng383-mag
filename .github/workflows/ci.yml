@@ -31,7 +31,7 @@ jobs:
       - name: E2E tests
         run: |
           if [ -f playwright.config.js ]; then
-            npm ci
+            npm install
             npx playwright install --with-deps chromium
             npx playwright test
           else
