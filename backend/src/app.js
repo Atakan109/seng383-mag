@@ -3,11 +3,8 @@ const cors = require('cors');
 const bcrypt = require('bcryptjs');
 const { createToken, requireAuth } = require('./auth');
 const { createSpecialistLinksRouter } = require('./specialistLinks');
-MAG-45-event-api
 const { createEventsRouter } = require('./events');
-
 const { createTasksRouter } = require('./tasks');
-main
 
 // Builds the Express app. The database is passed in so tests can use
 // an in-memory database instead of the real file. jwtSecret signs login tokens.
@@ -67,14 +64,10 @@ function createApp(db, { jwtSecret = process.env.JWT_SECRET } = {}) {
     res.json(tasks);
   });
 
-MAG-45-event-api
   const auth = requireAuth(jwtSecret);
   app.use('/api', createSpecialistLinksRouter(db, auth));
   app.use('/api', createEventsRouter(db, auth));
-
-  app.use('/api', createSpecialistLinksRouter(db, requireAuth(jwtSecret)));
-  app.use('/api', createTasksRouter(db, requireAuth(jwtSecret)));
- main
+  app.use('/api', createTasksRouter(db, auth));
 
   return app;
 }
