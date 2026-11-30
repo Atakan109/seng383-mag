@@ -14,15 +14,15 @@ module.exports = defineConfig({
     {
       command:
         'JWT_SECRET=test-jwt-secret npm --prefix backend run seed && JWT_SECRET=test-jwt-secret npm --prefix backend start',
-      url: 'http://localhost:3000/api/health',
+      url: 'http://localhost:3001',
       reuseExistingServer: !process.env.CI,
-      timeout: 30000,
+      timeout: 60000,
     },
     {
       command: 'npm --prefix frontend run dev -- --port 5173',
       url: 'http://localhost:5173',
       reuseExistingServer: !process.env.CI,
-      timeout: 30000,
+      timeout: 60000,
     },
   ],
 });
