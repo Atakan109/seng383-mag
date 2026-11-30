@@ -49,3 +49,32 @@ export function markTaskDone(token, childId, taskId) {
     body: { status: 'done' },
   });
 }
+
+export function getChildEvents(token, childId, week) {
+  const query = week ? `?week=${encodeURIComponent(week)}` : '';
+  return apiRequest(`/children/${childId}/events${query}`, { token });
+}
+
+// event: { title, startsAt, endsAt, eventType }
+export function createChildEvent(token, childId, event) {
+  return apiRequest(`/children/${childId}/events`, {
+    token,
+    method: 'POST',
+    body: event,
+  });
+}
+
+export function updateChildEvent(token, childId, eventId, event) {
+  return apiRequest(`/children/${childId}/events/${eventId}`, {
+    token,
+    method: 'PUT',
+    body: event,
+  });
+}
+
+export function deleteChildEvent(token, childId, eventId) {
+  return apiRequest(`/children/${childId}/events/${eventId}`, {
+    token,
+    method: 'DELETE',
+  });
+}

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import WeeklySchedulePage from './WeeklySchedulePage.jsx';
 
 const ROLE_LABELS = {
   parent: 'Veli',
@@ -17,6 +18,7 @@ function HomePage({ session, onLogout }) {
   const { token, user } = session;
   const [children, setChildren] = useState([]);
   const [loadState, setLoadState] = useState('loading');
+  const [scheduleChildId, setScheduleChildId] = useState(null);
 
   useEffect(() => {
     let ignore = false;
@@ -58,6 +60,11 @@ function HomePage({ session, onLogout }) {
         <p>
           Merhaba, {user.name} ({ROLE_LABELS[user.role] ?? user.role})
         </p>
+        {scheduleChildId !== null && (
+          <button type="button" onClick={() => setScheduleChildId(null)}>
+            Ana sayfaya dön
+          </button>
+        )}
         <button type="button" onClick={onLogout}>
           Çıkış yap
         </button>
@@ -66,9 +73,27 @@ function HomePage({ session, onLogout }) {
       {loadState === 'loading' && <p>Yükleniyor...</p>}
       {loadState === 'error' && <p role="alert">Bilgiler yüklenemedi.</p>}
 
-      {loadState === 'ready' && user.role === 'child' && <h1>Hoş geldin!</h1>}
+      {loadState === 'ready' && scheduleChildId !== null && (
+        <WeeklySchedulePage
+          token={token}
+          childId={scheduleChildId}
+          userId={user.id}
+          role={user.role}
+        />
+      )}
 
-      {loadState === 'ready' && user.role !== 'child' && (
+      {loadState === 'ready' && scheduleChildId === null && user.role === 'child' && (
+        <section>
+          <h1>Hoş geldin!</h1>
+          {children[0] && (
+            <button type="button" onClick={() => setScheduleChildId(children[0].id)}>
+              Haftalık programım
+            </button>
+          )}
+        </section>
+      )}
+
+      {loadState === 'ready' && scheduleChildId === null && user.role !== 'child' && (
         <section>
           <h1>{LIST_TITLES[user.role]}</h1>
           {children.length === 0 ? (
@@ -78,7 +103,10 @@ function HomePage({ session, onLogout }) {
               {children.map((child) => (
                 <li key={child.id}>
                   {child.name}
-                  {child.specialistType && ` – ${child.specialistType}`}
+                  {child.specialistType && ` – ${child.specialistType}`}{' '}
+                  <button type="button" onClick={() => setScheduleChildId(child.id)}>
+                    Haftalık program
+                  </button>
                 </li>
               ))}
             </ul>
