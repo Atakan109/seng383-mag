@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
 import WeeklySchedulePage from './WeeklySchedulePage.jsx';
+import ChildTasksPage from './ChildTasksPage.jsx';
+import AssignedTasksPage from './AssignedTasksPage.jsx';
 
 const ROLE_LABELS = {
   parent: 'Veli',
@@ -18,7 +20,9 @@ function HomePage({ session, onLogout }) {
   const { token, user } = session;
   const [children, setChildren] = useState([]);
   const [loadState, setLoadState] = useState('loading');
-  const [scheduleChildId, setScheduleChildId] = useState(null);
+  // The module page that is open, for example { name: 'tasks', childId: 1 }.
+  // null means the home page itself.
+  const [openPage, setOpenPage] = useState(null);
 
   useEffect(() => {
     let ignore = false;
@@ -60,8 +64,8 @@ function HomePage({ session, onLogout }) {
         <p>
           Merhaba, {user.name} ({ROLE_LABELS[user.role] ?? user.role})
         </p>
-        {scheduleChildId !== null && (
-          <button type="button" onClick={() => setScheduleChildId(null)}>
+        {openPage !== null && (
+          <button type="button" onClick={() => setOpenPage(null)}>
             Ana sayfaya dön
           </button>
         )}
@@ -73,27 +77,48 @@ function HomePage({ session, onLogout }) {
       {loadState === 'loading' && <p>Yükleniyor...</p>}
       {loadState === 'error' && <p role="alert">Bilgiler yüklenemedi.</p>}
 
-      {loadState === 'ready' && scheduleChildId !== null && (
+      {loadState === 'ready' && openPage?.name === 'schedule' && (
         <WeeklySchedulePage
           token={token}
-          childId={scheduleChildId}
+          childId={openPage.childId}
           userId={user.id}
           role={user.role}
         />
       )}
 
-      {loadState === 'ready' && scheduleChildId === null && user.role === 'child' && (
+      {/* The child marks its own tasks as done (FR-M4-03, FR-M4-04). */}
+      {loadState === 'ready' && openPage?.name === 'tasks' && user.role === 'child' && (
+        <ChildTasksPage token={token} childId={openPage.childId} />
+      )}
+
+      {/* A parent or a linked specialist assigns tasks and follows them (FR-M4-01, FR-M4-05). */}
+      {loadState === 'ready' && openPage?.name === 'tasks' && user.role !== 'child' && (
+        <AssignedTasksPage token={token} childId={openPage.childId} userId={user.id} />
+      )}
+
+      {loadState === 'ready' && openPage === null && user.role === 'child' && (
         <section>
           <h1>Hoş geldin!</h1>
           {children[0] && (
-            <button type="button" onClick={() => setScheduleChildId(children[0].id)}>
-              Haftalık programım
-            </button>
+            <>
+              <button
+                type="button"
+                onClick={() => setOpenPage({ name: 'schedule', childId: children[0].id })}
+              >
+                Haftalık programım
+              </button>{' '}
+              <button
+                type="button"
+                onClick={() => setOpenPage({ name: 'tasks', childId: children[0].id })}
+              >
+                Görevlerim
+              </button>
+            </>
           )}
         </section>
       )}
 
-      {loadState === 'ready' && scheduleChildId === null && user.role !== 'child' && (
+      {loadState === 'ready' && openPage === null && user.role !== 'child' && (
         <section>
           <h1>{LIST_TITLES[user.role]}</h1>
           {children.length === 0 ? (
@@ -104,8 +129,18 @@ function HomePage({ session, onLogout }) {
                 <li key={child.id}>
                   {child.name}
                   {child.specialistType && ` – ${child.specialistType}`}{' '}
-                  <button type="button" onClick={() => setScheduleChildId(child.id)}>
+                  <button
+                    type="button"
+                    onClick={() => setOpenPage({ name: 'schedule', childId: child.id })}
+                  >
                     Haftalık program
+                  </button>{' '}
+                  <button
+                    type="button"
+                    onClick={() => setOpenPage({ name: 'tasks', childId: child.id })}
+                    aria-label={`${child.name} için görevler`}
+                  >
+                    Görevler
                   </button>
                 </li>
               ))}

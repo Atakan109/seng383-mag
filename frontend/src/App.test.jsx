@@ -8,9 +8,18 @@ const parentLogin = {
 };
 
 // Answers fetch calls by URL, like the backend would.
-function mockApi({ login = { status: 200, body: parentLogin }, children = { status: 200, body: [] } } = {}) {
+function mockApi({
+  login = { status: 200, body: parentLogin },
+  children = { status: 200, body: [] },
+  tasks = { status: 200, body: [] },
+} = {}) {
   const fetchMock = vi.fn((url) => {
-    const answer = url === '/api/auth/login' ? login : children;
+    let answer = children;
+    if (url === '/api/auth/login') {
+      answer = login;
+    } else if (url.endsWith('/tasks')) {
+      answer = tasks;
+    }
     return Promise.resolve({
       ok: answer.status >= 200 && answer.status < 300,
       status: answer.status,
@@ -153,5 +162,65 @@ describe('Login and role-based home', () => {
     render(<App />);
 
     expect((await screen.findByRole('alert')).textContent).toBe('Bilgiler yüklenemedi.');
+  });
+});
+
+describe('Opening the task pages from the home page (M4)', () => {
+  beforeEach(() => {
+    localStorage.clear();
+  });
+
+  afterEach(() => {
+    cleanup();
+    vi.unstubAllGlobals();
+  });
+
+  test('a parent opens the tasks of a child and goes back home', async () => {
+    const fetchMock = mockApi({
+      children: { status: 200, body: [{ id: 3, name: 'Demo Child' }] },
+      tasks: {
+        status: 200,
+        body: [{ id: 7, title: 'Read a book', status: 'pending', assignedBy: { id: 1 } }],
+      },
+    });
+    saveLogin(parentLogin);
+
+    render(<App />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Demo Child için görevler' }));
+
+    expect(await screen.findByRole('heading', { name: 'Görevler' })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Görev ata' })).toBeTruthy();
+    expect(await screen.findByText('Read a book')).toBeTruthy();
+    expect(fetchMock).toHaveBeenCalledWith('/api/children/3/tasks', expect.anything());
+
+    fireEvent.click(screen.getByRole('button', { name: 'Ana sayfaya dön' }));
+
+    expect(await screen.findByRole('heading', { name: 'Çocuklarım' })).toBeTruthy();
+  });
+
+  test('a specialist can open the tasks page of a linked child', async () => {
+    mockApi({ children: { status: 200, body: [{ id: 3, name: 'Demo Child', specialistType: 'Speech therapist' }] } });
+    saveLogin({ token: 't', user: { id: 2, name: 'Demo Specialist', role: 'specialist' } });
+
+    render(<App />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Demo Child için görevler' }));
+
+    expect(await screen.findByRole('heading', { name: 'Görev ata' })).toBeTruthy();
+  });
+
+  test('a child opens its own tasks without the assign form', async () => {
+    const fetchMock = mockApi({
+      children: { status: 200, body: [{ id: 3, name: 'Demo Child' }] },
+      tasks: { status: 200, body: [{ id: 7, title: 'Read a book', status: 'pending' }] },
+    });
+    saveLogin({ token: 't', user: { id: 3, name: 'Demo Child', role: 'child' } });
+
+    render(<App />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Görevlerim' }));
+
+    expect(await screen.findByRole('heading', { name: 'Görevlerim' })).toBeTruthy();
+    expect(await screen.findByText('Read a book')).toBeTruthy();
+    expect(screen.queryByRole('heading', { name: 'Görev ata' })).toBeNull();
+    expect(fetchMock).toHaveBeenCalledWith('/api/children/3/tasks', expect.anything());
   });
 });
