@@ -224,3 +224,35 @@ describe('Opening the task pages from the home page (M4)', () => {
     expect(fetchMock).toHaveBeenCalledWith('/api/children/3/tasks', expect.anything());
   });
 });
+
+describe('Opening the specialists page from the home page (M2)', () => {
+  beforeEach(() => {
+    localStorage.clear();
+  });
+
+  afterEach(() => {
+    cleanup();
+    vi.unstubAllGlobals();
+  });
+
+  test('a parent opens the specialists page of a child (FR-M2-03)', async () => {
+    const fetchMock = mockApi({ children: { status: 200, body: [{ id: 3, name: 'Demo Child' }] } });
+    saveLogin(parentLogin);
+
+    render(<App />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Demo Child için uzmanlar' }));
+
+    expect(await screen.findByRole('heading', { name: 'Demo Child – Uzmanlar' })).toBeTruthy();
+    expect(fetchMock).toHaveBeenCalledWith('/api/children/3/specialists', expect.anything());
+  });
+
+  test('a specialist does not see the specialists button', async () => {
+    mockApi({ children: { status: 200, body: [{ id: 3, name: 'Demo Child', specialistType: 'Speech therapist' }] } });
+    saveLogin({ token: 't', user: { id: 2, name: 'Demo Specialist', role: 'specialist' } });
+
+    render(<App />);
+
+    expect(await screen.findByRole('button', { name: 'Demo Child için görevler' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Demo Child için uzmanlar' })).toBeNull();
+  });
+});

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import WeeklySchedulePage from './WeeklySchedulePage.jsx';
 import ChildTasksPage from './ChildTasksPage.jsx';
 import AssignedTasksPage from './AssignedTasksPage.jsx';
+import SpecialistsPage from './SpecialistsPage.jsx';
 
 const ROLE_LABELS = {
   parent: 'Veli',
@@ -96,6 +97,15 @@ function HomePage({ session, onLogout }) {
         <AssignedTasksPage token={token} childId={openPage.childId} userId={user.id} />
       )}
 
+      {/* Only a parent links and unlinks specialists (FR-M2-01 … FR-M2-04). */}
+      {loadState === 'ready' && openPage?.name === 'specialists' && user.role === 'parent' && (
+        <SpecialistsPage
+          token={token}
+          childId={openPage.childId}
+          childName={children.find((child) => child.id === openPage.childId)?.name}
+        />
+      )}
+
       {loadState === 'ready' && openPage === null && user.role === 'child' && (
         <section>
           <h1>Hoş geldin!</h1>
@@ -142,6 +152,18 @@ function HomePage({ session, onLogout }) {
                   >
                     Görevler
                   </button>
+                  {user.role === 'parent' && (
+                    <>
+                      {' '}
+                      <button
+                        type="button"
+                        onClick={() => setOpenPage({ name: 'specialists', childId: child.id })}
+                        aria-label={`${child.name} için uzmanlar`}
+                      >
+                        Uzmanlar
+                      </button>
+                    </>
+                  )}
                 </li>
               ))}
             </ul>
