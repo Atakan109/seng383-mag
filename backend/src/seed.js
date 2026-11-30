@@ -43,6 +43,7 @@ function seed(db) {
   // so they are deleted in this order.
   db.prepare('DELETE FROM tasks').run();
   db.prepare('DELETE FROM specialist_links').run();
+  db.prepare('DELETE FROM events').run();
   db.prepare('DELETE FROM children').run();
   db.prepare('DELETE FROM users').run();
 

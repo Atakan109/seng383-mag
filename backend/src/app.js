@@ -3,6 +3,7 @@ const cors = require('cors');
 const bcrypt = require('bcryptjs');
 const { createToken, requireAuth } = require('./auth');
 const { createSpecialistLinksRouter } = require('./specialistLinks');
+const { createEventsRouter } = require('./events');
 const { createTasksRouter } = require('./tasks');
 
 // Builds the Express app. The database is passed in so tests can use
@@ -63,8 +64,10 @@ function createApp(db, { jwtSecret = process.env.JWT_SECRET } = {}) {
     res.json(tasks);
   });
 
-  app.use('/api', createSpecialistLinksRouter(db, requireAuth(jwtSecret)));
-  app.use('/api', createTasksRouter(db, requireAuth(jwtSecret)));
+  const auth = requireAuth(jwtSecret);
+  app.use('/api', createSpecialistLinksRouter(db, auth));
+  app.use('/api', createEventsRouter(db, auth));
+  app.use('/api', createTasksRouter(db, auth));
 
   return app;
 }

@@ -52,7 +52,17 @@ function openDatabase(filename = process.env.DB_FILE || DEFAULT_DB_FILE) {
       status TEXT NOT NULL DEFAULT 'pending',
       child_id INTEGER REFERENCES children(id),
       assigned_by INTEGER REFERENCES users(id)
-    )
+    );
+
+    CREATE TABLE IF NOT EXISTS events (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      child_id INTEGER NOT NULL REFERENCES children(id),
+      created_by INTEGER NOT NULL REFERENCES users(id),
+      title TEXT NOT NULL,
+      starts_at TEXT NOT NULL,
+      ends_at TEXT NOT NULL,
+      event_type TEXT NOT NULL DEFAULT 'general'
+    );
   `);
   addMissingTaskColumns(db);
   return db;
