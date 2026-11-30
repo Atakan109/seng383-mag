@@ -28,11 +28,12 @@ jobs:
           else
             echo "Frontend yok, atlandı"
           fi
-      - name: E2E tests
+      - name: Playwright login E2E
         run: |
           if [ -f playwright.config.js ]; then
             npm install
             npx playwright install --with-deps chromium
+            JWT_SECRET=test-jwt-secret npm --prefix backend run seed
             npx playwright test
           else
             echo "Playwright yok, atlandı"
