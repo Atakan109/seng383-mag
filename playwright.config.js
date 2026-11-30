@@ -12,7 +12,8 @@ module.exports = defineConfig({
   },
   webServer: [
     {
-      command: 'npm --prefix backend run seed && npm --prefix backend start',
+      command:
+        'JWT_SECRET=test-jwt-secret npm --prefix backend run seed && JWT_SECRET=test-jwt-secret npm --prefix backend start',
       url: 'http://localhost:3000/api/health',
       reuseExistingServer: !process.env.CI,
       timeout: 30000,
