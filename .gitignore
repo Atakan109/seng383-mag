@@ -6,3 +6,5 @@ backend/data/
 !.env.example
 .DS_Store
 coverage/
+test-results/
+playwright-report/
