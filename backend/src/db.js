@@ -49,10 +49,11 @@ function openDatabase(filename = process.env.DB_FILE || DEFAULT_DB_FILE) {
       description TEXT,
       development_area TEXT,
       due_date TEXT,
- MAG-45-event-api
-      status TEXT NOT NULL DEFAULT 'pending'
+      status TEXT NOT NULL DEFAULT 'pending',
+      child_id INTEGER REFERENCES children(id),
+      assigned_by INTEGER REFERENCES users(id)
     );
-    
+
     CREATE TABLE IF NOT EXISTS events (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       child_id INTEGER NOT NULL REFERENCES children(id),
@@ -62,12 +63,6 @@ function openDatabase(filename = process.env.DB_FILE || DEFAULT_DB_FILE) {
       ends_at TEXT NOT NULL,
       event_type TEXT NOT NULL DEFAULT 'general'
     );
-
-      status TEXT NOT NULL DEFAULT 'pending',
-      child_id INTEGER REFERENCES children(id),
-      assigned_by INTEGER REFERENCES users(id)
-    )
- main
   `);
   addMissingTaskColumns(db);
   return db;
