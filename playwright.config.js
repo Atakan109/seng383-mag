@@ -13,7 +13,7 @@ module.exports = defineConfig({
   webServer: [
     {
       command: 'npm --prefix backend start',
-      url: 'http://127.0.0.1:3001',
+      url: 'http://127.0.0.1:3001/api/auth/me',
       env: {
         JWT_SECRET: 'test-jwt-secret',
       },

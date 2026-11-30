@@ -1,4 +1,6 @@
 const { test, expect } = require('@playwright/test');
+// The sample password lives in one place: the seed script.
+const { SAMPLE_PASSWORD } = require('../backend/src/seed');
 
 test.describe('Login E2E (MAG-47)', () => {
   test('logs in successfully with seeded parent credentials', async ({ page }) => {
@@ -7,7 +9,7 @@ test.describe('Login E2E (MAG-47)', () => {
     await expect(page.getByRole('heading', { name: 'Giriş yap' })).toBeVisible();
 
     await page.getByLabel('E-posta').fill('parent@mag.test');
-    await page.getByLabel('Şifre').fill('mag-demo-123');
+    await page.getByLabel('Şifre').fill(SAMPLE_PASSWORD);
     await page.getByRole('button', { name: 'Giriş yap' }).click();
 
     await expect(page.getByRole('heading', { name: 'Giriş yap' })).not.toBeVisible();
