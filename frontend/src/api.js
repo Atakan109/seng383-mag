@@ -78,3 +78,20 @@ export function deleteChildEvent(token, childId, eventId) {
     method: 'DELETE',
   });
 }
+
+// Specialists linked to a child (M2). Only the parent can use these.
+export function getChildSpecialists(token, childId) {
+  return apiRequest(`/children/${childId}/specialists`, { token });
+}
+
+// link: { email, specialistType }
+export function linkSpecialist(token, childId, link) {
+  return apiRequest(`/children/${childId}/specialists`, { token, method: 'POST', body: link });
+}
+
+export function unlinkSpecialist(token, childId, specialistId) {
+  return apiRequest(`/children/${childId}/specialists/${specialistId}`, {
+    token,
+    method: 'DELETE',
+  });
+}
