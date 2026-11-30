@@ -28,3 +28,12 @@ jobs:
           else
             echo "Frontend yok, atlandı"
           fi
+      - name: E2E tests
+        run: |
+          if [ -f playwright.config.js ]; then
+            npm ci
+            npx playwright install --with-deps chromium
+            npx playwright test
+          else
+            echo "Playwright yok, atlandı"
+          fi
