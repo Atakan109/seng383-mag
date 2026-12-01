@@ -14,17 +14,17 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Backend tests
+      - name: Backend tests + coverage
         run: |
           if [ -f backend/package.json ]; then
-            cd backend && npm ci && npm test
+            cd backend && npm ci && npm run test:coverage
           else
             echo "Backend yok, atlandı"
           fi
-      - name: Frontend tests
+      - name: Frontend tests + coverage
         run: |
           if [ -f frontend/package.json ]; then
-            cd frontend && npm ci && npm test
+            cd frontend && npm ci && npm run test:coverage
           else
             echo "Frontend yok, atlandı"
           fi
