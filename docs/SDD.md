@@ -111,8 +111,12 @@ erDiagram
         int child_id
         int specialist_id
         date entry_date
-        string text
+        string entry_type
+        string development_area
+        string title
+        string notes
         boolean edited
+        datetime created_at
     }
     DOCUMENT {
         int id
