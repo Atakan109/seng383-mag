@@ -95,3 +95,9 @@ export function unlinkSpecialist(token, childId, specialistId) {
     method: 'DELETE',
   });
 }
+
+// Weekly task completion statistics (M7). week is any day of the week (YYYY-MM-DD).
+export function getWeeklyStats(token, childId, week) {
+  const query = week ? `?week=${encodeURIComponent(week)}` : '';
+  return apiRequest(`/children/${childId}/statistics/weekly${query}`, { token });
+}

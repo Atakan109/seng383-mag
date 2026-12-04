@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { deleteChildEvent, getChildEvents } from '../api.js';
 import AddEventForm from '../components/AddEventForm.jsx';
+import { addDaysIso, getMondayIso } from '../week.js';
 
 const DAY_NAMES = ['Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi', 'Pazar'];
 
@@ -11,21 +12,6 @@ const TYPE_LABELS = {
   sport: 'Spor / Aktivite',
   health: 'Sağlık / Kontrol',
 };
-
-// Returns Monday (YYYY-MM-DD) of the week containing the given Date.
-export function getMondayIso(baseDate = new Date()) {
-  const d = new Date(Date.UTC(baseDate.getFullYear(), baseDate.getMonth(), baseDate.getDate()));
-  const day = d.getUTCDay(); // 0 = Sun, 1 = Mon, ...
-  const diff = day === 0 ? -6 : 1 - day;
-  d.setUTCDate(d.getUTCDate() + diff);
-  return d.toISOString().slice(0, 10);
-}
-
-function addDaysIso(isoDate, days) {
-  const d = new Date(`${isoDate}T00:00:00.000Z`);
-  d.setUTCDate(d.getUTCDate() + days);
-  return d.toISOString().slice(0, 10);
-}
 
 function formatDayLabel(isoDateTime) {
   if (!isoDateTime) {
