@@ -80,7 +80,7 @@ Documentation epics: PMP-1 … PMP-6 (Atakan), SRS and DESIGN (each member write
 | M3 – Weekly schedule | Event API and weekly schedule page | **Not started** (MAG-45, MAG-46) |
 | M4 – Tasks | Task API under `/api/children/:childId/tasks`, assign and child pages | **In progress** – task list done in the walking skeleton (Sprint 1); Sprint 2 tasks not started (MAG-41 … MAG-43) |
 | SRS | First version; requirement numbers for the critical flows | **Done** for this point – first version merged, Flow 3 numbers added (MAG-48); Flow 2 numbers open (MAG-44) |
-| DESIGN | First version; UI sketches for M3, M5, M7 | **Done** for this point – first version merged, sketches added (MAG-49); image link to be fixed |
+| DESIGN | First version; UI sketches for M3, M5, M7 | **Done** for this point – first version merged, sketches added (MAG-49); image link to be fixed (fixed in MAG-56) |
 | PMP-1, PMP-2 | Project, team and plan | **Done** |
 
 **Sprint 2 progress:** 3 of 16 tasks done (MAG-35, MAG-48, MAG-49).
