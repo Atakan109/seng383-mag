@@ -3,6 +3,7 @@ import WeeklySchedulePage from './WeeklySchedulePage.jsx';
 import ChildTasksPage from './ChildTasksPage.jsx';
 import AssignedTasksPage from './AssignedTasksPage.jsx';
 import SpecialistsPage from './SpecialistsPage.jsx';
+import WeeklyStatsCard from '../components/WeeklyStatsCard.jsx';
 
 const ROLE_LABELS = {
   parent: 'Veli',
@@ -123,6 +124,8 @@ function HomePage({ session, onLogout }) {
               >
                 Görevlerim
               </button>
+              {/* Weekly progress on the child dashboard (FR-M7-05). */}
+              <WeeklyStatsCard token={token} childId={children[0].id} variant="child" />
             </>
           )}
         </section>
@@ -162,6 +165,8 @@ function HomePage({ session, onLogout }) {
                       >
                         Uzmanlar
                       </button>
+                      {/* Weekly statistics on the parent dashboard (FR-M7-03). */}
+                      <WeeklyStatsCard token={token} childId={child.id} childName={child.name} />
                     </>
                   )}
                 </li>

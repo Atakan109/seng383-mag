@@ -7,11 +7,24 @@ const parentLogin = {
   user: { id: 1, name: 'Demo Parent', email: 'parent@mag.test', role: 'parent' },
 };
 
+const emptyStats = { total: 0, done: 0, completionRate: null, byArea: [] };
+
+function weekStats(done, total) {
+  const completionRate = total === 0 ? null : Math.round((done / total) * 100);
+  return {
+    total,
+    done,
+    completionRate,
+    byArea: [{ developmentArea: 'Language', total, done, completionRate }],
+  };
+}
+
 // Answers fetch calls by URL, like the backend would.
 function mockApi({
   login = { status: 200, body: parentLogin },
   children = { status: 200, body: [] },
   tasks = { status: 200, body: [] },
+  stats = { status: 200, body: emptyStats },
 } = {}) {
   const fetchMock = vi.fn((url) => {
     let answer = children;
@@ -19,6 +32,8 @@ function mockApi({
       answer = login;
     } else if (url.endsWith('/tasks')) {
       answer = tasks;
+    } else if (url.includes('/statistics/weekly')) {
+      answer = stats;
     }
     return Promise.resolve({
       ok: answer.status >= 200 && answer.status < 300,
@@ -254,5 +269,89 @@ describe('Opening the specialists page from the home page (M2)', () => {
 
     expect(await screen.findByRole('button', { name: 'Demo Child için görevler' })).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Demo Child için uzmanlar' })).toBeNull();
+  });
+});
+
+describe('Weekly statistics on the home pages (M7)', () => {
+  beforeEach(() => {
+    localStorage.clear();
+  });
+
+  afterEach(() => {
+    cleanup();
+    vi.unstubAllGlobals();
+  });
+
+  test('the parent home page shows the weekly statistics of each child (FR-M7-03)', async () => {
+    const fetchMock = mockApi({
+      children: { status: 200, body: [{ id: 3, name: 'Demo Child' }] },
+      stats: { status: 200, body: weekStats(3, 5) },
+    });
+    saveLogin(parentLogin);
+
+    render(<App />);
+
+    expect(await screen.findByText('Tamamlanma oranı: %60 (3/5 görev)')).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Demo Child – Haftalık istatistik' })).toBeTruthy();
+    expect(fetchMock).toHaveBeenCalledWith(
+      expect.stringMatching(/^\/api\/children\/3\/statistics\/weekly\?week=\d{4}-\d{2}-\d{2}$/),
+      expect.anything()
+    );
+  });
+
+  test('the child home page shows the weekly progress (FR-M7-05)', async () => {
+    mockApi({
+      children: { status: 200, body: [{ id: 3, name: 'Demo Child' }] },
+      stats: { status: 200, body: weekStats(1, 4) },
+    });
+    saveLogin({ token: 't', user: { id: 3, name: 'Demo Child', role: 'child' } });
+
+    render(<App />);
+
+    expect(await screen.findByText('Bu hafta 4 görevinden 1 tanesini tamamladın!')).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Bu haftaki ilerlemem' })).toBeTruthy();
+  });
+
+  test('the specialist home page has no statistics card', async () => {
+    const fetchMock = mockApi({
+      children: { status: 200, body: [{ id: 3, name: 'Demo Child', specialistType: 'Speech therapist' }] },
+    });
+    saveLogin({ token: 't', user: { id: 2, name: 'Demo Specialist', role: 'specialist' } });
+
+    render(<App />);
+
+    await screen.findByRole('button', { name: 'Demo Child için görevler' });
+    expect(screen.queryByRole('heading', { name: /Haftalık istatistik/ })).toBeNull();
+    expect(fetchMock.mock.calls.some(([url]) => url.includes('/statistics/'))).toBe(false);
+  });
+
+  test('the child progress is updated after marking a task as done (FR-M7-04)', async () => {
+    let taskDone = false;
+    const fetchMock = vi.fn((url, options = {}) => {
+      let body = [{ id: 3, name: 'Demo Child' }];
+      if (url.includes('/statistics/weekly')) {
+        body = weekStats(taskDone ? 1 : 0, 1);
+      } else if (url.endsWith('/tasks/7') && options.method === 'PATCH') {
+        taskDone = true;
+        body = { id: 7, title: 'Read a book', status: 'done' };
+      } else if (url.endsWith('/tasks')) {
+        body = [{ id: 7, title: 'Read a book', status: taskDone ? 'done' : 'pending' }];
+      }
+      return Promise.resolve({ ok: true, status: 200, json: () => Promise.resolve(body) });
+    });
+    vi.stubGlobal('fetch', fetchMock);
+    saveLogin({ token: 't', user: { id: 3, name: 'Demo Child', role: 'child' } });
+
+    render(<App />);
+    expect(await screen.findByText('Bu hafta 1 görevinden 0 tanesini tamamladın!')).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Görevlerim' }));
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'Read a book görevini tamamlandı olarak işaretle' })
+    );
+    await screen.findByText('Tamamlandı');
+    fireEvent.click(screen.getByRole('button', { name: 'Ana sayfaya dön' }));
+
+    expect(await screen.findByText('Bu hafta 1 görevinden 1 tanesini tamamladın!')).toBeTruthy();
   });
 });
