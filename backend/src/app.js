@@ -52,20 +52,6 @@ function createApp(db, { jwtSecret = process.env.JWT_SECRET } = {}) {
     return res.json(user);
   });
 
-  app.get('/api/tasks', (req, res) => {
-    const tasks = db
-      .prepare(
-        `SELECT id, title, description,
-                development_area AS developmentArea,
-                due_date AS dueDate,
-                status
-         FROM tasks
-         ORDER BY id`
-      )
-      .all();
-    res.json(tasks);
-  });
-
   const auth = requireAuth(jwtSecret);
   app.use('/api', createSpecialistLinksRouter(db, auth));
   app.use('/api', createEventsRouter(db, auth));
