@@ -1,8 +1,8 @@
 # Software Design Document (SDD)
 
 **Team name:** MAG  
-**Version:** ☒ First version (Week 6) ☐ Final (Week 10)  
-**Last updated:** 2026-10-27
+**Version:** ☐ First version (Week 6) ☒ Final (Week 10)  
+**Last updated:** 2026-12-05
 
 > Keep this file at `docs/SDD.md`. Describe how the system is built; the SRS describes what it does.
 > Diagrams can be written in Mermaid (renders directly on GitHub) or added as images from `docs/img/`.
@@ -19,7 +19,7 @@ flowchart LR
     User((User)) --> FE["React frontend (Vite)<br/>pages per role"]
     FE -- "REST API + JWT" --> API["Express backend<br/>routes"]
     API --> AUTH["Auth & access control<br/>(JWT, role, child link)"]
-    AUTH --> SVC["Services<br/>(tasks, schedule, entries, documents, stats)"]
+    AUTH --> SVC["Route modules<br/>(tasks, schedule, entries, documents, stats)"]
     SVC --> DB[(SQLite)]
     SVC --> AI["AI module<br/>(real provider or mock)"]
     AI -.-> EXT["External AI provider<br/>(Gemini / GitHub Models)"]
@@ -29,8 +29,8 @@ flowchart LR
 
 | Layer | Technology |
 |---|---|
-| Frontend | React (Vite), React Router |
-| Backend | Node.js 22, Express, JWT (jsonwebtoken), bcrypt |
+| Frontend | React (Vite); `HomePage` opens the pages of each role (no router) |
+| Backend | Node.js 22, Express, JWT (jsonwebtoken), bcryptjs |
 | Database | SQLite (better-sqlite3), seed script with synthetic data |
 | Testing | Jest + Supertest (backend), Vitest (frontend), Playwright (end-to-end) |
 | CI | GitHub Actions |
@@ -43,8 +43,8 @@ flowchart LR
 
 | Module | Main components | Implements requirements |
 |---|---|---|
-| M1 | Backend: `routes/auth` (login), `middleware/auth` (verify JWT, `requireRole`). Frontend: `LoginPage`, `AuthContext`, `ProtectedRoute` (one route set per role) | FR-M1-01 … FR-M1-06 |
-| M2 | Backend: `routes/specialistLinks`, `middleware/childAccess` (checks the current link on every request about a child). Frontend: `LinkedSpecialistsPage` (parent), `MyChildrenPage` (specialist) | FR-M2-01 … FR-M2-06 |
+| M1 | Backend: `app.js` (`POST /api/auth/login`, `GET /api/auth/me`), `auth.js` (`createToken`, `requireAuth` to verify the JWT, `requireRole`). Frontend: `LoginPage`, `session.js` (keeps the token and user), `App` and `HomePage` (role-based home page, logout) | FR-M1-01 … FR-M1-06 |
+| M2 | Backend: `specialistLinks.js` (child list, link, unlink), `childAccess.js` (checks the current link on every request about a child). Frontend: `SpecialistsPage` (parent), linked children list on `HomePage` (specialist) | FR-M2-01 … FR-M2-06 |
 | M3 | Backend: `routes/schedule`, `services/scheduleService`. Frontend: `WeeklySchedulePage`, `AddEventModal` (parent, specialist), `ChildScheduleView` (child) | FR-M3-01 … FR-M3-06 |
 | M4 | Backend: `routes/tasks`, `services/taskService`. Frontend: `ChildTasksPage` (child), `AssignTaskForm`, `AssignedTasksPage` (parent, specialist) | FR-M4-01 … FR-M4-06 |
 | M5 | Backend: `routes/entries`, `services/entryService`. Frontend: `SpecialistEntriesPage`, `NewEntryForm`, `EditEntryModal` | FR-M5-01 … FR-M5-06 |
@@ -95,6 +95,7 @@ erDiagram
         string title
         datetime starts_at
         datetime ends_at
+        string event_type
     }
     TASK {
         int id
@@ -252,3 +253,4 @@ sequenceDiagram
 |---|---|---|
 | 2026-10-27 | First version: architecture, technology stack, data model, M1/M2 design, API, critical flows | Atakan Yurdasucu |
 | 2026-12-04 | Fix the UI sketches image link: move the image to `docs/img/m3-m5-m7-sketches.jpg` (MAG-56) | Yasin Mirza Bozkurt |
+| 2026-12-05 | Final version: architecture, technology stack, M1/M2 components and data model checked against the code; real file names for M1 and M2, no router, bcryptjs, `event_type` in EVENT (MAG-66) | Atakan Yurdasucu |
