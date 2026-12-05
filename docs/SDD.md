@@ -159,7 +159,7 @@ All endpoints except `/api/health` and `/api/auth/login` need a valid JWT. Endpo
 | GET | `/api/children/:childId/entries` | List specialist observation entries (parent, linked specialist) | M5 |
 | POST | `/api/children/:childId/entries` | Create an observation entry (linked specialist) | M5 |
 | PUT | `/api/children/:childId/entries/:entryId` | Edit an observation entry and set edited=true (authoring specialist) | M5 |
-| GET | `/api/children/:childId/statistics/weekly?week=...` | Get weekly task completion rate overall and by area (parent, child) | M7 |
+| GET | `/api/children/:childId/statistics/weekly?week=...` | Get weekly task completion rate overall and by area for the Monday–Sunday week of the given day (parent, linked specialist, child) | M7 |
 
 ---
 
