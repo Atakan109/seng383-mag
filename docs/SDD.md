@@ -238,11 +238,11 @@ sequenceDiagram
 
 | Screen | Image | Module |
 |---|---|---|
-| Weekly Schedule | `docs/m3-m5-m7-sketches.png.jfif` | M3 |
-| Specialist Entries | `docs/m3-m5-m7-sketches.png.jfif` | M5 |
-| Weekly Statistics | `docs/m3-m5-m7-sketches.png.jfif` | M7 |
+| Weekly Schedule | [m3-m5-m7-sketches.jpg](img/m3-m5-m7-sketches.jpg) | M3 |
+| Specialist Entries | [m3-m5-m7-sketches.jpg](img/m3-m5-m7-sketches.jpg) | M5 |
+| Weekly Statistics | [m3-m5-m7-sketches.jpg](img/m3-m5-m7-sketches.jpg) | M7 |
 
-![UI Sketches for M3, M5, and M7](docs/m3-m5-m7-sketches.png.jfif)
+![UI Sketches for M3, M5, and M7](img/m3-m5-m7-sketches.jpg)
 
 ---
 
@@ -251,3 +251,4 @@ sequenceDiagram
 | Date | Change | By |
 |---|---|---|
 | 2026-10-27 | First version: architecture, technology stack, data model, M1/M2 design, API, critical flows | Atakan Yurdasucu |
+| 2026-12-04 | Fix the UI sketches image link: move the image to `docs/img/m3-m5-m7-sketches.jpg` (MAG-56) | Yasin Mirza Bozkurt |
