@@ -3,6 +3,7 @@ import WeeklySchedulePage from './WeeklySchedulePage.jsx';
 import ChildTasksPage from './ChildTasksPage.jsx';
 import AssignedTasksPage from './AssignedTasksPage.jsx';
 import SpecialistsPage from './SpecialistsPage.jsx';
+import SpecialistEntriesPage from './SpecialistEntriesPage.jsx';
 import WeeklyStatsCard from '../components/WeeklyStatsCard.jsx';
 
 const ROLE_LABELS = {
@@ -107,6 +108,17 @@ function HomePage({ session, onLogout }) {
         />
       )}
 
+      {/* Parents and linked specialists only; children never see entries (FR-M5-05, FR-M5-06). */}
+      {loadState === 'ready' && openPage?.name === 'entries' && user.role !== 'child' && (
+        <SpecialistEntriesPage
+          token={token}
+          childId={openPage.childId}
+          childName={children.find((child) => child.id === openPage.childId)?.name}
+          userId={user.id}
+          role={user.role}
+        />
+      )}
+
       {loadState === 'ready' && openPage === null && user.role === 'child' && (
         <section>
           <h1>Hoş geldin!</h1>
@@ -154,6 +166,13 @@ function HomePage({ session, onLogout }) {
                     aria-label={`${child.name} için görevler`}
                   >
                     Görevler
+                  </button>{' '}
+                  <button
+                    type="button"
+                    onClick={() => setOpenPage({ name: 'entries', childId: child.id })}
+                    aria-label={`${child.name} için gözlem kayıtları`}
+                  >
+                    Gözlem kayıtları
                   </button>
                   {user.role === 'parent' && (
                     <>

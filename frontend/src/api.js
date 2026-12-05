@@ -96,6 +96,24 @@ export function unlinkSpecialist(token, childId, specialistId) {
   });
 }
 
+// Specialist observation entries (M5). Children cannot use these (FR-M5-06).
+export function getChildEntries(token, childId) {
+  return apiRequest(`/children/${childId}/entries`, { token });
+}
+
+// entry: { entryDate, entryType, developmentArea, title, notes }
+export function createEntry(token, childId, entry) {
+  return apiRequest(`/children/${childId}/entries`, { token, method: 'POST', body: entry });
+}
+
+export function updateEntry(token, childId, entryId, entry) {
+  return apiRequest(`/children/${childId}/entries/${entryId}`, {
+    token,
+    method: 'PUT',
+    body: entry,
+  });
+}
+
 // Weekly task completion statistics (M7). week is any day of the week (YYYY-MM-DD).
 export function getWeeklyStats(token, childId, week) {
   const query = week ? `?week=${encodeURIComponent(week)}` : '';

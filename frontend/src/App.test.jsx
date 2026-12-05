@@ -270,6 +270,39 @@ describe('Opening the specialists page from the home page (M2)', () => {
     expect(await screen.findByRole('button', { name: 'Demo Child için görevler' })).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Demo Child için uzmanlar' })).toBeNull();
   });
+
+  test('a parent opens the observation entries of a child (FR-M5-05)', async () => {
+    const fetchMock = mockApi({ children: { status: 200, body: [{ id: 3, name: 'Demo Child' }] } });
+    saveLogin(parentLogin);
+
+    render(<App />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Demo Child için gözlem kayıtları' }));
+
+    expect(
+      await screen.findByRole('heading', { name: 'Demo Child – Gözlem kayıtları' })
+    ).toBeTruthy();
+    expect(fetchMock).toHaveBeenCalledWith('/api/children/3/entries', expect.anything());
+  });
+
+  test('a specialist can open the observation entries of a linked child', async () => {
+    mockApi({ children: { status: 200, body: [{ id: 3, name: 'Demo Child', specialistType: 'Speech therapist' }] } });
+    saveLogin({ token: 't', user: { id: 2, name: 'Demo Specialist', role: 'specialist' } });
+
+    render(<App />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Demo Child için gözlem kayıtları' }));
+
+    expect(await screen.findByRole('heading', { name: 'Yeni kayıt' })).toBeTruthy();
+  });
+
+  test('a child does not get a way to open observation entries (FR-M5-06)', async () => {
+    mockApi({ children: { status: 200, body: [{ id: 3, name: 'Demo Child' }] } });
+    saveLogin({ token: 't', user: { id: 3, name: 'Demo Child', role: 'child' } });
+
+    render(<App />);
+
+    expect(await screen.findByRole('heading', { name: 'Hoş geldin!' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /gözlem kayıtları/i })).toBeNull();
+  });
 });
 
 describe('Weekly statistics on the home pages (M7)', () => {
