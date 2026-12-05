@@ -5,6 +5,7 @@ const { createToken, requireAuth } = require('./auth');
 const { createSpecialistLinksRouter } = require('./specialistLinks');
 const { createEventsRouter } = require('./events');
 const { createTasksRouter } = require('./tasks');
+const { createEntriesRouter } = require('./entries');
 const { createStatisticsRouter } = require('./statistics');
 
 // Builds the Express app. The database is passed in so tests can use
@@ -69,6 +70,7 @@ function createApp(db, { jwtSecret = process.env.JWT_SECRET } = {}) {
   app.use('/api', createSpecialistLinksRouter(db, auth));
   app.use('/api', createEventsRouter(db, auth));
   app.use('/api', createTasksRouter(db, auth));
+  app.use('/api', createEntriesRouter(db, auth));
   app.use('/api', createStatisticsRouter(db, auth));
 
   return app;

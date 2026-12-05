@@ -63,6 +63,21 @@ function openDatabase(filename = process.env.DB_FILE || DEFAULT_DB_FILE) {
       ends_at TEXT NOT NULL,
       event_type TEXT NOT NULL DEFAULT 'general'
     );
+
+    -- Observation entries written by a linked specialist (M5).
+    -- edited is set to 1 on the first edit and never set back (FR-M5-04).
+    CREATE TABLE IF NOT EXISTS entries (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      child_id INTEGER NOT NULL REFERENCES children(id),
+      specialist_id INTEGER NOT NULL REFERENCES users(id),
+      entry_date TEXT NOT NULL,
+      entry_type TEXT NOT NULL DEFAULT 'observation',
+      development_area TEXT,
+      title TEXT NOT NULL,
+      notes TEXT NOT NULL,
+      edited INTEGER NOT NULL DEFAULT 0,
+      created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+    );
   `);
   addMissingTaskColumns(db);
   return db;
