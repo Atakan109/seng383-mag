@@ -1,8 +1,8 @@
 # Software Requirements Specification (SRS)
 
 **Team name:** MAG  
-**Version:** ☒ First version (Week 6) ☐ Final (Week 10)  
-**Last updated:** 2026-10-27
+**Version:** ☐ First version (Week 6) ☒ Final (Week 10)  
+**Last updated:** 2026-12-05
 
 > Keep this file at `docs/SRS.md`. Keep it short and specific: every requirement should be testable.
 > Requirement IDs are used in Jira tasks, commits and tests, so do not renumber them once created.
@@ -21,7 +21,7 @@ The system is a web-based decision support platform that brings together the peo
 |---|---|
 | Parent | Owns the child's data, sees all of the child's records, and links or unlinks specialists. |
 | Specialist | Teacher, psychologist, doctor, special education teacher or coach. Works only with the children they are linked to. |
-| Child | Sees only their own tasks and schedule, and marks tasks as done. |
+| Child | Sees only their own tasks, schedule and weekly progress, and marks tasks as done. |
 
 ---
 
@@ -137,7 +137,7 @@ The system is a web-based decision support platform that brings together the peo
 
 | Flow | Related requirements | Acceptance criteria |
 |---|---|---|
-| Flow 1: Linking and unlinking a specialist | FR-M1-01, FR-M2-01, FR-M2-04, FR-M2-05 | **Given** a logged-in parent and a registered specialist **When** the parent links the specialist by email **Then** the child appears in the specialist's list of children; **and when** the parent unlinks the specialist **Then** every request of that specialist about the child is rejected. |
+| Flow 1: Linking and unlinking a specialist | FR-M1-01, FR-M2-01, FR-M2-04, FR-M2-05, FR-M2-06 | **Given** a logged-in parent and a registered specialist **When** the parent links the specialist by email **Then** the child appears in the specialist's list of children; **and when** the parent unlinks the specialist **Then** every request of that specialist about the child is rejected. |
 | Flow 2: Assigning and completing a task | FR-M1-05, FR-M4-01, FR-M4-03, FR-M4-04, FR-M4-05 | **Given** a specialist linked to a child **When** the specialist assigns a task **Then** the task appears in the child's task list; **and when** the child marks it as done **Then** the specialist sees its status as done. |
 | Flow 3: Weekly AI summary | FR-M5-01, FR-M5-05, FR-M7-01, FR-M7-03, FR-M8-01, FR-M8-02, FR-M8-03, FR-M8-04, FR-M8-05, FR-M8-06 | **Given** a week with tasks and specialist entries **When** the parent requests the weekly summary **Then** a summary labelled "AI-generated" is shown with links to its source records, using only records the parent is allowed to see (mock AI in tests). |
 
@@ -154,3 +154,4 @@ The system is a web-based decision support platform that brings together the peo
 | Date | Change | By |
 |---|---|---|
 | 2026-10-27 | First version: introduction, M1, M2, non-functional requirements, critical flows | Atakan Yurdasucu |
+| 2026-12-05 | Final version: introduction, M1, M2, non-functional requirements and Flow 1 checked against the code; child's weekly progress added to the user table; FR-M2-06 added to Flow 1 (MAG-65) | Atakan Yurdasucu |
