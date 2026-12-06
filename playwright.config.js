@@ -16,6 +16,8 @@ module.exports = defineConfig({
       url: 'http://127.0.0.1:3001/api/auth/me',
       env: {
         JWT_SECRET: 'test-jwt-secret',
+        // MAG-63: e2e tests always use the mock AI, never a real AI key from backend/.env.
+        AI_PROVIDER: 'mock',
       },
       reuseExistingServer: !process.env.CI,
       timeout: 60000,
