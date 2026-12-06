@@ -145,7 +145,6 @@ All endpoints except `/api/health` and `/api/auth/login` need a valid JWT. Endpo
 | GET | `/api/children/:childId/specialists` | List linked specialists (parent only) | M2 |
 | POST | `/api/children/:childId/specialists` | Link a registered specialist by email and type (parent only) | M2 |
 | DELETE | `/api/children/:childId/specialists/:specialistId` | Unlink a specialist (parent only) | M2 |
-| GET | `/api/tasks` | Walking skeleton: list tasks (will move under `/api/children/:childId/tasks`) | M4 |
 | GET | `/api/children/:childId/tasks` | List the child's tasks (parent, linked specialist, child) | M4 |
 | POST | `/api/children/:childId/tasks` | Assign a task (parent, linked specialist) | M4 |
 | PATCH | `/api/children/:childId/tasks/:taskId` | Mark a task as done (child) | M4 |
