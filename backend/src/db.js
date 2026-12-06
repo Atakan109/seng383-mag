@@ -78,6 +78,18 @@ function openDatabase(filename = process.env.DB_FILE || DEFAULT_DB_FILE) {
       edited INTEGER NOT NULL DEFAULT 0,
       created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
     );
+
+    -- Documents uploaded for a child (M6). The file itself is saved on disk
+    -- under stored_name; file_name is the name the uploader's file had.
+    CREATE TABLE IF NOT EXISTS documents (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      child_id INTEGER NOT NULL REFERENCES children(id),
+      uploaded_by INTEGER NOT NULL REFERENCES users(id),
+      file_name TEXT NOT NULL,
+      stored_name TEXT NOT NULL UNIQUE,
+      mime_type TEXT NOT NULL,
+      uploaded_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+    );
   `);
   addMissingTaskColumns(db);
   return db;
