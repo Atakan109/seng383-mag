@@ -151,3 +151,10 @@ export async function getDocumentFile(token, childId, documentId) {
   }
   return res.blob();
 }
+
+// Weekly AI summary (M8). week is any day of the week (YYYY-MM-DD).
+// Children cannot use it (FR-M8-07).
+export function getWeeklySummary(token, childId, week) {
+  const query = week ? `?week=${encodeURIComponent(week)}` : '';
+  return apiRequest(`/children/${childId}/summary${query}`, { token });
+}
