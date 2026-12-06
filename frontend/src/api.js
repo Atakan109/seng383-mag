@@ -8,20 +8,22 @@ export class ApiError extends Error {
 }
 
 // Calls the backend API with the login token and returns the JSON answer.
+// body is sent as JSON; formData (for file uploads) is sent as it is, and the
+// browser then sets the multipart Content-Type itself.
 // Throws ApiError when the request fails or the answer is not 2xx.
-export async function apiRequest(path, { token, method = 'GET', body } = {}) {
+export async function apiRequest(path, { token, method = 'GET', body, formData } = {}) {
   const headers = { Authorization: `Bearer ${token}` };
-  if (body !== undefined) {
+  let requestBody;
+  if (formData !== undefined) {
+    requestBody = formData;
+  } else if (body !== undefined) {
     headers['Content-Type'] = 'application/json';
+    requestBody = JSON.stringify(body);
   }
 
   let res;
   try {
-    res = await fetch(`/api${path}`, {
-      method,
-      headers,
-      body: body === undefined ? undefined : JSON.stringify(body),
-    });
+    res = await fetch(`/api${path}`, { method, headers, body: requestBody });
   } catch {
     throw new ApiError(0, 'Network error');
   }
@@ -118,4 +120,34 @@ export function updateEntry(token, childId, entryId, entry) {
 export function getWeeklyStats(token, childId, week) {
   const query = week ? `?week=${encodeURIComponent(week)}` : '';
   return apiRequest(`/children/${childId}/statistics/weekly${query}`, { token });
+}
+
+// Documents of a child (M6). Children cannot use these (FR-M6-05).
+export function getChildDocuments(token, childId) {
+  return apiRequest(`/children/${childId}/documents`, { token });
+}
+
+// file: a File from an <input type="file">. Sent in the "file" field.
+export function uploadDocument(token, childId, file) {
+  const formData = new FormData();
+  formData.append('file', file);
+  return apiRequest(`/children/${childId}/documents`, { token, method: 'POST', formData });
+}
+
+// Returns the file of a document as a Blob, to view or save it (FR-M6-04).
+// A plain link cannot send the login token, so the file is fetched here.
+export async function getDocumentFile(token, childId, documentId) {
+  let res;
+  try {
+    res = await fetch(`/api/children/${childId}/documents/${documentId}/file`, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+  } catch {
+    throw new ApiError(0, 'Network error');
+  }
+  if (!res.ok) {
+    const data = await res.json().catch(() => null);
+    throw new ApiError(res.status, data?.error || `Request failed: ${res.status}`);
+  }
+  return res.blob();
 }
