@@ -5,6 +5,7 @@ import AssignedTasksPage from './AssignedTasksPage.jsx';
 import SpecialistsPage from './SpecialistsPage.jsx';
 import SpecialistEntriesPage from './SpecialistEntriesPage.jsx';
 import DocumentsPage from './DocumentsPage.jsx';
+import WeeklySummaryPage from './WeeklySummaryPage.jsx';
 import WeeklyStatsCard from '../components/WeeklyStatsCard.jsx';
 
 const ROLE_LABELS = {
@@ -129,6 +130,16 @@ function HomePage({ session, onLogout }) {
         />
       )}
 
+      {/* Parents and linked specialists only; children get no summaries (FR-M8-07). */}
+      {loadState === 'ready' && openPage?.name === 'summary' && user.role !== 'child' && (
+        <WeeklySummaryPage
+          token={token}
+          childId={openPage.childId}
+          childName={children.find((child) => child.id === openPage.childId)?.name}
+          onOpenRecords={(name) => setOpenPage({ name, childId: openPage.childId })}
+        />
+      )}
+
       {loadState === 'ready' && openPage === null && user.role === 'child' && (
         <section>
           <h1>Hoş geldin!</h1>
@@ -190,6 +201,13 @@ function HomePage({ session, onLogout }) {
                     aria-label={`${child.name} için dokümanlar`}
                   >
                     Dokümanlar
+                  </button>{' '}
+                  <button
+                    type="button"
+                    onClick={() => setOpenPage({ name: 'summary', childId: child.id })}
+                    aria-label={`${child.name} için haftalık özet`}
+                  >
+                    Haftalık özet
                   </button>
                   {user.role === 'parent' && (
                     <>
