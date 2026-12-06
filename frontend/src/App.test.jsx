@@ -303,6 +303,27 @@ describe('Opening the specialists page from the home page (M2)', () => {
     expect(await screen.findByRole('heading', { name: 'Hoş geldin!' })).toBeTruthy();
     expect(screen.queryByRole('button', { name: /gözlem kayıtları/i })).toBeNull();
   });
+
+  test('a parent opens the documents of a child (FR-M6-03)', async () => {
+    const fetchMock = mockApi({ children: { status: 200, body: [{ id: 3, name: 'Demo Child' }] } });
+    saveLogin(parentLogin);
+
+    render(<App />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Demo Child için dokümanlar' }));
+
+    expect(await screen.findByRole('heading', { name: 'Demo Child – Dokümanlar' })).toBeTruthy();
+    expect(fetchMock).toHaveBeenCalledWith('/api/children/3/documents', expect.anything());
+  });
+
+  test('a child does not get a way to open documents (FR-M6-05)', async () => {
+    mockApi({ children: { status: 200, body: [{ id: 3, name: 'Demo Child' }] } });
+    saveLogin({ token: 't', user: { id: 3, name: 'Demo Child', role: 'child' } });
+
+    render(<App />);
+
+    expect(await screen.findByRole('heading', { name: 'Hoş geldin!' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /dokümanlar/i })).toBeNull();
+  });
 });
 
 describe('Weekly statistics on the home pages (M7)', () => {
