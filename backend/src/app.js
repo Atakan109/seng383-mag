@@ -7,13 +7,23 @@ const { createEventsRouter } = require('./events');
 const { createTasksRouter } = require('./tasks');
 const { createEntriesRouter } = require('./entries');
 const { createStatisticsRouter } = require('./statistics');
+const { createDocumentsRouter } = require('./documents');
+const { createSummaryRouter } = require('./summary');
+const { createAiClient } = require('./ai/aiClient');
 
 // Builds the Express app. The database is passed in so tests can use
 // an in-memory database instead of the real file. jwtSecret signs login tokens.
-function createApp(db, { jwtSecret = process.env.JWT_SECRET } = {}) {
+// uploadDir is where uploaded documents are saved (tests use a temporary folder).
+// aiClient makes the weekly AI summaries; by default it is chosen from backend/.env
+// and is the mock when no AI key is set.
+function createApp(
+  db,
+  { jwtSecret = process.env.JWT_SECRET, uploadDir = process.env.UPLOAD_DIR, aiClient } = {}
+) {
   if (!jwtSecret) {
     throw new Error('JWT_SECRET is not set. Copy backend/.env.example to backend/.env.');
   }
+  const summaryAi = aiClient || createAiClient();
 
   const app = express();
   app.use(cors());
@@ -58,6 +68,8 @@ function createApp(db, { jwtSecret = process.env.JWT_SECRET } = {}) {
   app.use('/api', createTasksRouter(db, auth));
   app.use('/api', createEntriesRouter(db, auth));
   app.use('/api', createStatisticsRouter(db, auth));
+  app.use('/api', createDocumentsRouter(db, auth, { uploadDir }));
+  app.use('/api', createSummaryRouter(db, auth, summaryAi));
 
   return app;
 }

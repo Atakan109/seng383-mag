@@ -48,9 +48,9 @@ flowchart LR
 | M3 | Backend: `routes/schedule`, `services/scheduleService`. Frontend: `WeeklySchedulePage`, `AddEventModal` (parent, specialist), `ChildScheduleView` (child) | FR-M3-01 … FR-M3-06 |
 | M4 | Backend: `routes/tasks`, `services/taskService`. Frontend: `ChildTasksPage` (child), `AssignTaskForm`, `AssignedTasksPage` (parent, specialist) | FR-M4-01 … FR-M4-06 |
 | M5 | Backend: `routes/entries`, `services/entryService`. Frontend: `SpecialistEntriesPage`, `NewEntryForm`, `EditEntryModal` | FR-M5-01 … FR-M5-06 |
-| M6 | Backend: `routes/documents`, `services/documentService`, file upload with `multer`. Frontend: `DocumentsPage`, `UploadDocumentForm` | FR-M6-01 … FR-M6-05 |
+| M6 | Backend: `documents.js` (list, upload with `multer`, view or download; the file type is checked by its first bytes and files are saved under a random name in `backend/data/uploads/`). Frontend: `DocumentsPage` (list, view, download), `UploadDocumentForm` (parent, specialist) | FR-M6-01 … FR-M6-05 |
 | M7 | Backend: `routes/statistics`, `services/statisticsService`. Frontend: `WeeklyStatsCard` (parent dashboard), `ChildProgressWidget` (child dashboard) | FR-M7-01 … FR-M7-06 |
-| M8 | Backend: `routes/summary`, `services/summaryService`, `ai/aiClient` (the single AI module: real provider or mock), `ai/prompts` (parent and specialist prompts). Frontend: `WeeklySummaryCard` | FR-M8-01 … FR-M8-07 |
+| M8 | Backend: `summary.js` (reads the week's tasks and entries the reader may see), `ai/aiClient.js` (the single AI module: Google Gemini with `GEMINI_API_KEY`, otherwise the mock used in tests and CI), `ai/prompts.js` (parent and specialist prompts with the same safety rules). Frontend: `WeeklySummaryPage` (parent, specialist: week selection, "AI-generated" label, links to the source records) | FR-M8-01 … FR-M8-07 |
 
 ---
 
@@ -253,3 +253,5 @@ sequenceDiagram
 | 2026-10-27 | First version: architecture, technology stack, data model, M1/M2 design, API, critical flows | Atakan Yurdasucu |
 | 2026-12-04 | Fix the UI sketches image link: move the image to `docs/img/m3-m5-m7-sketches.jpg` (MAG-56) | Yasin Mirza Bozkurt |
 | 2026-12-05 | Final version: architecture, technology stack, M1/M2 components and data model checked against the code; real file names for M1 and M2, no router, bcryptjs, `event_type` in EVENT (MAG-66) | Atakan Yurdasucu |
+| 2026-12-06 | M6 components checked against the code: real file names, upload folder and file type check (MAG-59) | Gökhan Kara |
+| 2026-12-06 | M8 components checked against the code: real file names, Gemini or mock AI, `WeeklySummaryPage` (MAG-61) | Gökhan Kara |
