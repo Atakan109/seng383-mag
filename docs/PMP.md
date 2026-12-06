@@ -96,14 +96,31 @@ Documentation epics: PMP-1 … PMP-6 (Atakan), SRS and DESIGN (each member write
 
 ## PMP-4. Progress Review: v0.2
 
-**Jira board screenshot:**  
+**Review date:** 6 December 2026, end of Sprint 3. Release: [v0.2](https://github.com/Atakan109/seng383-mag/releases/tag/v0.2).
+
+**Jira board screenshot (end of Sprint 3, 6 Dec):**
+
+![Sprint 3 board on 6 Dec 2026](img/pmp4-board-2026-12-06.png)
 
 | Epic | Planned for this point | Status (Done / In progress / Not started) |
 |---|---|---|
-| | | |
-| | | |
+| M5 – Specialist entries | Entries API and specialist entries page | **Done** – entries API (MAG-52), page to add and edit entries with the "edited" label (MAG-53) |
+| M6 – Documents | Documents API and documents page | **Done** – upload (PDF, JPEG, PNG), list and download API (MAG-58), documents page (MAG-59) |
+| M7 – Weekly statistics | Statistics API, statistics on the parent and child home pages | **Done** – weekly completion rate API (MAG-54), statistics on both home pages (MAG-55) |
+| M8 – Weekly AI summary | Summary API with role-based prompts, summary page | **Done** – summary API with separate parent and specialist prompts and a mock AI for tests (MAG-60), summary page with the "AI-generated" label and source links (MAG-61) |
+| End-to-end tests | One e2e test for each of the 3 critical flows | **Done** – Flow 1 link and unlink a specialist (MAG-62), Flow 2 assign and complete a task (MAG-57), Flow 3 weekly AI summary (MAG-63); all run in CI |
+| Coverage | Branch coverage ≥ 40%, checked in CI | **Done** – CI fails below 40% (MAG-64); at v0.2 the backend has 87% and the frontend 81% branch coverage |
+| SRS | Final version | **Done** – final version (MAG-65) |
+| DESIGN | Final version; fix the UI sketches image link | **Done** – image link fixed (MAG-56), final version checked against the code (MAG-66) |
+| PMP-4 | Progress review for v0.2 | **Done** |
 
-**Changes to the plan (if any):**
+**Sprint 3 progress:** 18 tasks (17 planned + MAG-69 added during the sprint). 16 were done when the screenshot was taken; MAG-67 (this review) and MAG-68 (the v0.2 tag) were closed right after it. Release v0.2 tagged on 6 Dec.
+
+**Changes to the plan:**
+- MAG-69 was added during the sprint: while the SRS was being finished, we found that the old `/api/tasks` endpoint from the walking skeleton returned all tasks without a login. It was removed and a test checks that it stays closed.
+- Most pull requests were opened in the last days of the sprint (M5 and M7 on 4 Dec, M6 and M8 on 6 Dec), so reviews and merges were done on 5–6 Dec. In Sprint 4 we will open smaller pull requests earlier.
+- One member was away at the end of the sprint. With their agreement, small fixes and merge conflicts in their pull requests were fixed by another member, and the M6 and M8 pull requests were reviewed by a different member than planned.
+- The weekly AI summary uses the mock AI in all tests and in CI; the end-to-end tests always run with the mock. Using the real Gemini API key for the demo moves to Sprint 4.
 
 ---
 
