@@ -37,6 +37,8 @@ npm start
 
 On the first run, open `backend/.env` and set `JWT_SECRET` to any long random text. `.env` is not committed.
 
+The weekly AI summary (M8) uses a mock AI by default, so it works without a key or internet. To use Google Gemini, set `GEMINI_API_KEY` in `backend/.env` (see `backend/.env.example`). The key stays on the backend.
+
 Sample users (synthetic): `parent@mag.test`, `specialist@mag.test`, `child@mag.test`. Their test password is `SAMPLE_PASSWORD` in `backend/src/seed.js`.
 
 **2. Frontend** (http://localhost:5173)
