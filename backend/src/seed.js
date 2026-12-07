@@ -95,25 +95,25 @@ function dateFor(monday, { week, day }) {
   return toIsoDate(date);
 }
 
-// Deletes the files of the documents that are in the database now, so a new
-// seed does not leave old files behind. Only files the table points to are
+// Stored file names of the documents that are in the database now.
+function storedDocumentNames(db) {
+  return db
+    .prepare('SELECT stored_name AS storedName FROM documents')
+    .all()
+    .map((row) => row.storedName);
+}
+
+// Deletes the given files from the upload folder. Only these files are
 // removed; nothing else in the folder is touched.
-function removeDocumentFiles(db, uploadDir) {
-  const rows = db.prepare('SELECT stored_name AS storedName FROM documents').all();
-  for (const { storedName } of rows) {
+function removeFiles(uploadDir, storedNames) {
+  for (const storedName of storedNames) {
     fs.rmSync(path.join(uploadDir, path.basename(storedName)), { force: true });
   }
 }
 
-// Replaces all data with the sample data.
-// today decides which weeks the demo data falls in (default: the real today).
-// Documents are added only when uploadDir is given, because their files are
-// written there; tests that do not need files leave it out.
-function seed(db, { today = new Date(), uploadDir } = {}) {
-  if (uploadDir) {
-    removeDocumentFiles(db, uploadDir);
-  }
-
+// Deletes all data and inserts the sample data. seed() runs it in one
+// transaction. The names of the files it writes are added to newFiles.
+function replaceWithSampleData(db, { today, uploadDir, newFiles }) {
   // Records point to children and users, and children point to users,
   // so they are deleted in this order.
   db.prepare('DELETE FROM tasks').run();
@@ -206,6 +206,7 @@ function seed(db, { today = new Date(), uploadDir } = {}) {
     for (const document of sampleDocuments) {
       // Same naming as real uploads: a random name with the right extension.
       const storedName = `${crypto.randomUUID()}${document.extension}`;
+      newFiles.push(storedName);
       fs.writeFileSync(path.join(uploadDir, storedName), document.create());
       insertDocument.run(
         childId,
@@ -225,6 +226,34 @@ function seed(db, { today = new Date(), uploadDir } = {}) {
     entries: sampleEntries.length,
     documents: documentCount,
   };
+}
+
+// Replaces all data with the sample data.
+// today decides which weeks the demo data falls in (default: the real today).
+// Documents are added only when uploadDir is given, because their files are
+// written there; tests that do not need files leave it out.
+//
+// Everything runs in one transaction, so a failure leaves the old data as it
+// was. The files of the old documents are deleted only after the new data is
+// saved; if the seed fails, the new files it wrote are deleted instead.
+function seed(db, { today = new Date(), uploadDir } = {}) {
+  const oldFiles = uploadDir ? storedDocumentNames(db) : [];
+  const newFiles = [];
+
+  let counts;
+  try {
+    counts = db.transaction(() => replaceWithSampleData(db, { today, uploadDir, newFiles }))();
+  } catch (error) {
+    if (uploadDir) {
+      removeFiles(uploadDir, newFiles);
+    }
+    throw error;
+  }
+
+  if (uploadDir) {
+    removeFiles(uploadDir, oldFiles);
+  }
+  return counts;
 }
 
 // Runs only with `npm run seed`, not when the file is imported.

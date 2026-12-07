@@ -184,6 +184,23 @@ describe('Demo seed data (MAG-74)', () => {
     ]);
   });
 
+  test('a failed seed keeps the old data and the old files, and leaves no new files', () => {
+    seed(db, { today: TODAY, uploadDir });
+    const filesBefore = fs.readdirSync(uploadDir).sort();
+    const documentsBefore = db.prepare('SELECT * FROM documents ORDER BY id').all();
+    const usersBefore = db.prepare('SELECT id, email FROM users ORDER BY id').all();
+    // Make the second seed fail while it adds the documents, after it has
+    // already deleted and inserted everything else and written a file.
+    db.exec(`CREATE TRIGGER fail_documents BEFORE INSERT ON documents
+             BEGIN SELECT RAISE(ABORT, 'test failure'); END`);
+
+    expect(() => seed(db, { today: TODAY, uploadDir })).toThrow('test failure');
+
+    expect(db.prepare('SELECT * FROM documents ORDER BY id').all()).toEqual(documentsBefore);
+    expect(db.prepare('SELECT id, email FROM users ORDER BY id').all()).toEqual(usersBefore);
+    expect(fs.readdirSync(uploadDir).sort()).toEqual(filesBefore);
+  });
+
   test('adds no documents and writes no files without an upload folder', () => {
     const counts = seed(db, { today: TODAY });
 
