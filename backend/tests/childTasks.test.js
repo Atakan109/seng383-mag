@@ -68,7 +68,8 @@ describe('Task API under /api/children/:childId/tasks', () => {
 
       expect(res.status).toBe(200);
       expect(res.body.map((task) => task.title)).toEqual(sampleTasks.map((task) => task.title));
-      expect(res.body.every((task) => task.childId === childId && task.status === 'pending')).toBe(true);
+      expect(res.body.every((task) => task.childId === childId)).toBe(true);
+      expect(res.body.map((task) => task.status)).toEqual(sampleTasks.map((task) => task.status));
     });
 
     test('shows who assigned each task', async () => {
