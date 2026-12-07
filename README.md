@@ -41,6 +41,8 @@ The weekly AI summary (M8) uses a mock AI by default, so it works without a key 
 
 Sample users (synthetic): `parent@mag.test`, `specialist@mag.test`, `child@mag.test`. Their test password is `SAMPLE_PASSWORD` in `backend/src/seed.js`.
 
+`npm run seed` also adds synthetic demo data dated around the week it is run: tasks for last week and this week, weekly schedule events, specialist observation entries and two documents (a PDF and a PNG). It replaces all data in the local database, so run it on the day of a demo.
+
 **2. Frontend** (http://localhost:5173)
 
 ```bash
