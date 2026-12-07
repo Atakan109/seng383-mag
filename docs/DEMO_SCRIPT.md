@@ -23,9 +23,9 @@ This script walks through all eight modules with the synthetic demo data from th
    - Specialist: `specialist@mag.test`
    - Child: `child@mag.test`
    - Password for all: `SAMPLE_PASSWORD` in `backend/src/seed.js`.
-4. Have these open in tabs for scene 10: the GitHub repository (Actions tab with a green run), the Jira board, and `docs/` (SRS, SDD, PMP).
+4. Have these open in tabs for scene 10: the GitHub repository (a merged pull request and the Actions tab), the Jira board, and `docs/` (SRS, SDD, PMP). Check that the latest Actions run on `main` is green; if it is not, show only the pull request and do not show the Actions tab.
 5. Zoom the browser to 125–150% so the text is readable in the video.
-6. If something goes wrong during recording, run `npm run seed` again: it resets all data.
+6. If something goes wrong during recording, run `npm run seed` again: it resets all data. Then click **Çıkış yap** and log in again in every window. The seed gives the users new ids, so a window that stays logged in no longer sees Demo Child.
 
 ---
 
@@ -130,7 +130,7 @@ This script walks through all eight modules with the synthetic demo data from th
 
 1. Parent: click **Dokümanlar** for Demo Child. The seeded *Development report.pdf* and *Drawing.png* are listed with type, uploader and date.
 2. Click **Görüntüle** for *Drawing.png* (it opens in a new tab), then **İndir** for *Development report.pdf*.
-3. In **Doküman yükle**, choose a `.txt` file and click **Yükle**. The message *Yalnızca PDF, JPEG veya PNG dosyası yüklenebilir.* appears.
+3. In **Doküman yükle**, choose a text file that was renamed to `notlar.pdf` and click **Yükle**. (Prepare it before recording; the file picker may not let you choose a `.txt` file.) The backend checks the content, rejects it, and the message *Yalnızca PDF, JPEG veya PNG dosyası yüklenebilir.* appears.
 4. Choose a PDF and click **Yükle**. *Doküman yüklendi.* appears and the file is at the top of the list.
 5. Child window: the home page has no **Dokümanlar** button.
 
@@ -156,7 +156,7 @@ If the video uses the mock AI, add: "Here the AI module runs in mock mode, which
 
 ### Scene 10 – How we built it, and closing (7:20 – 8:00)
 
-**Show:** the Jira board, a merged pull request, the green GitHub Actions run, and the `docs/` folder.
+**Show:** the Jira board, a merged pull request, the GitHub Actions run (only if it is green, see step 4 of section 1), and the `docs/` folder.
 
 **Say:** "We planned the work in Jira with one epic per module and worked in short sprints. Every change went through a pull request with a review. GitHub Actions runs the backend and frontend unit tests with a branch coverage check, and Playwright end-to-end tests for the critical flows. The SRS, the design document and the project management plan are in the docs folder. Thank you for watching."
 
