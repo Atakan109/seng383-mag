@@ -91,8 +91,10 @@ describe('M7 Weekly statistics API (/api/children/:childId/statistics/weekly)', 
       .run(`Task ${area} ${dueDate}`, area, dueDate, status, childId, parent.id).lastInsertRowid;
   }
 
+  // week: any day of the week, or null to leave ?week out. (undefined would
+  // take the default value, so it cannot mean "no week".)
   function getStats(user, week = '2026-11-30', childId = child.id) {
-    const query = week === undefined ? '' : `?week=${week}`;
+    const query = week === null ? '' : `?week=${week}`;
     return request(app)
       .get(`/api/children/${childId}/statistics/weekly${query}`)
       .set(authHeader(user));
@@ -173,10 +175,12 @@ describe('M7 Weekly statistics API (/api/children/:childId/statistics/weekly)', 
   });
 
   test('uses the current week when no week is given', async () => {
-    const res = await getStats(parent, undefined);
+    const res = await getStats(parent, null);
+    const today = new Date().toISOString().slice(0, 10);
 
     expect(res.status).toBe(200);
     expect(res.body.weekStart).toBe(getWeek(undefined).weekStart);
+    expect(res.body.weekStart <= today && today <= res.body.weekEnd).toBe(true);
   });
 
   test('does not count the tasks of another child', async () => {
