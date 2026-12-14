@@ -4,6 +4,10 @@ module.exports = defineConfig({
   testDir: './e2e',
   timeout: 30000,
   retries: process.env.CI ? 1 : 0,
+  // MAG-71: run the test files one after another. All tests share one seeded
+  // database, and Flow 1 (specialists.spec.js) unlinks the demo specialist for
+  // a moment; a parallel test that acts as that specialist would get 403.
+  workers: 1,
   use: {
     baseURL: 'http://127.0.0.1:5173',
     headless: true,
