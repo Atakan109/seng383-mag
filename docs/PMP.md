@@ -140,4 +140,10 @@ Documentation epics: PMP-1 … PMP-6 (Atakan), SRS and DESIGN (each member write
 ## PMP-6. Retrospective
 
 - What worked well in using Jira:
+  - Every piece of work had a Jira card, and branch names and commits started with the card key (e.g. `MAG-63-...`), so each PR could be traced back to its card.
+  - Fixed reviewer rotation (Atakan → Gökhan → Mirza → Atakan); the reviewer merges. When a reviewer was away, another member reviewed, so work did not stop.
+  - Two-week sprints with a board review at the end of each sprint (PMP-3, PMP-4) showed early what was late.
+  - CI on every PR (tests + coverage ≥ 40%) caught broken code before merge.
 - What we would do differently:
+  - Open smaller PRs earlier. In Sprint 3 most PRs were opened in the last two days, and some were stacked on each other, so reviews and merges piled up.
+  - Add a Jira card for unplanned work as soon as it appears (like MAG-69), not later.
