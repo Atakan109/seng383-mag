@@ -186,4 +186,4 @@ function createDocumentsRouter(db, auth, { uploadDir = DEFAULT_UPLOAD_DIR } = {}
   return router;
 }
 
-module.exports = { createDocumentsRouter, detectFileType, MAX_FILE_SIZE };
+module.exports = { createDocumentsRouter, detectFileType, DEFAULT_UPLOAD_DIR, MAX_FILE_SIZE };
