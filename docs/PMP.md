@@ -126,14 +126,27 @@ Documentation epics: PMP-1 … PMP-6 (Atakan), SRS and DESIGN (each member write
 
 ## PMP-5. Progress Review: Final (v1.0)
 
-**Jira board screenshot:**  
+**Review date:** 18 December 2026, end of Sprint 4. Release: [v1.0](https://github.com/Atakan109/seng383-mag/releases/tag/v1.0).
+
+**Jira board screenshot (end of Sprint 4, 18 Dec):**
+
+![Sprint 4 board on 18 Dec 2026](img/pmp5-board-2026-12-18.png)
 
 | Epic | Planned for this point | Status (Done / In progress / Not started) |
 |---|---|---|
-| | | |
-| | | |
+| End-to-end tests | One e2e test for each of M1–M8, all in CI | **Done** – M1 login (MAG-47), M2 Flow 1 (MAG-62), M3 weekly schedule (MAG-70), M4 Flow 2 (MAG-57), M5 specialist entries (MAG-71), M6 documents (MAG-73), M7 weekly statistics (MAG-72), M8 Flow 3 (MAG-63); 14 tests run in CI |
+| Coverage | Branch coverage ≥ 60% | **Done** – backend 87%, frontend 81% (CI still fails below 40%) |
+| M8 – Weekly AI summary | Real Gemini API for the demo | **Done** – real Gemini key in `backend/.env` only (MAG-76); all tests and CI still use the mock AI |
+| Demo | Demo data and demo video script | **Done** – seed adds demo data around the current week (MAG-74), demo video script (MAG-75) |
+| README | Final version | **Done** – setup, demo users, AI key and e2e tests (MAG-79) |
+| PMP-5, PMP-6 | Final review and retrospective | **Done** – PMP-6 (MAG-78), this review (MAG-77) |
+| Final report | Draft before the final evaluation | **In progress** – draft (MAG-80); the final version with the demo video link is uploaded to WebOnline by 3 Jan 2027 |
 
-**Changes to the plan (if any):**
+**Sprint 4 progress:** 12 tasks planned, none added during the sprint. 9 were done when the screenshot was taken; MAG-77 (this review) and MAG-81 (the v1.0 tag) are closed right after it, and MAG-80 (final report draft) continues until the report is submitted.
+
+**Changes to the plan:**
+- A statistics test used a fixed week and started failing on 7 Dec, which kept CI red for every pull request until the fix was merged on 14 Dec (MAG-54). Because of this, the e2e tests were merged on 14–17 Dec instead of our internal target of 13 Dec.
+- The default Gemini model in the code (`gemini-2.5-flash`) returns 404 for new API keys. The model is now set in `backend/.env` (`GEMINI_MODEL`), and the README explains it. No code change was needed.
 
 ---
 
